@@ -1,0 +1,567 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChronoX - Smart Timer</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #141e30, #243b55);
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    transition: 0.3s;
+}
+
+.container {
+    width: 100%;
+    max-width: 650px;
+    background: rgba(255,255,255,0.09);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 25px;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+}
+
+h1 {
+    font-size: 32px;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+}
+
+.subtitle {
+    color: #b8c7db;
+    margin-bottom: 25px;
+}
+
+.clock {
+    font-size: 18px;
+    color: #a8c7ff;
+    margin-bottom: 25px;
+}
+
+.tabs {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+button {
+    border: none;
+    padding: 12px 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.25s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.15);
+}
+
+.tab {
+    background: rgba(255,255,255,0.12);
+    color: white;
+}
+
+.tab.active {
+    background: #6c63ff;
+}
+
+.timer {
+    font-size: clamp(48px, 12vw, 76px);
+    font-weight: bold;
+    letter-spacing: 3px;
+    margin: 25px 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.inputs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.inputs input {
+    width: 75px;
+    padding: 13px 5px;
+    border-radius: 10px;
+    border: 1px solid #66758a;
+    background: rgba(255,255,255,0.12);
+    color: white;
+    text-align: center;
+    font-size: 18px;
+    outline: none;
+}
+
+.inputs input::placeholder {
+    color: #c1c9d4;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.start {
+    background: #6c63ff;
+    color: white;
+}
+
+.pause {
+    background: #ffb347;
+    color: #222;
+}
+
+.reset {
+    background: #ff5c75;
+    color: white;
+}
+
+.lap {
+    background: #20c997;
+    color: #111;
+}
+
+.progress {
+    width: 100%;
+    height: 9px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 25px 0;
+}
+
+.progress-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #6c63ff, #20c997);
+    transition: width 0.2s;
+}
+
+.presets {
+    margin-top: 20px;
+}
+
+.presets h3 {
+    margin-bottom: 15px;
+}
+
+.preset-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.preset {
+    background: rgba(255,255,255,0.13);
+    color: white;
+}
+
+.laps {
+    margin-top: 20px;
+    max-height: 130px;
+    overflow-y: auto;
+}
+
+.laps p {
+    background: rgba(255,255,255,0.1);
+    padding: 9px;
+    border-radius: 8px;
+    margin: 5px 0;
+}
+
+.bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 25px;
+    gap: 10px;
+}
+
+.theme {
+    background: #fff;
+    color: #222;
+}
+
+.hidden {
+    display: none;
+}
+
+body.light {
+    background: linear-gradient(135deg, #dbeafe, #c4b5fd);
+    color: #202b40;
+}
+
+body.light .container {
+    background: rgba(255,255,255,0.75);
+    border-color: rgba(255,255,255,0.7);
+}
+
+body.light .subtitle,
+body.light .clock {
+    color: #475569;
+}
+
+body.light .tab,
+body.light .preset {
+    background: #e2e8f0;
+    color: #202b40;
+}
+
+body.light .tab.active {
+    background: #6c63ff;
+    color: white;
+}
+
+body.light .inputs input {
+    background: white;
+    color: #222;
+}
+
+body.light .inputs input::placeholder {
+    color: #64748b;
+}
+
+body.light .laps p {
+    background: #e2e8f0;
+}
+
+@media(max-width: 450px) {
+    .container {
+        padding: 20px 12px;
+    }
+
+    .tabs {
+        gap: 6px;
+    }
+
+    .tab {
+        padding: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>⏱ ChronoX</h1>
+    <p class="subtitle">Your Smart Timer & Stopwatch</p>
+
+    <div class="clock" id="clock">Loading time...</div>
+
+    <div class="tabs">
+        <button class="tab active" id="countTab" onclick="showMode('count')">Countdown</button>
+        <button class="tab" id="watchTab" onclick="showMode('watch')">Stopwatch</button>
+    </div>
+
+    <div id="countdownSection">
+
+        <div class="inputs">
+            <input type="number" id="hours" placeholder="HH" min="0" max="99" value="0">
+            <input type="number" id="minutes" placeholder="MM" min="0" max="59" value="5">
+            <input type="number" id="seconds" placeholder="SS" min="0" max="59" value="0">
+        </div>
+
+        <div class="timer" id="countDisplay">00:05:00</div>
+
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="controls">
+            <button class="start" onclick="startCountdown()">▶ Start</button>
+            <button class="pause" onclick="pauseCountdown()">⏸ Pause</button>
+            <button class="reset" onclick="resetCountdown()">↻ Reset</button>
+        </div>
+
+        <div class="presets">
+            <h3>Quick Presets</h3>
+            <div class="preset-buttons">
+                <button class="preset" onclick="setPreset(1)">1 Min</button>
+                <button class="preset" onclick="setPreset(5)">5 Min</button>
+                <button class="preset" onclick="setPreset(10)">10 Min</button>
+                <button class="preset" onclick="setPreset(15)">15 Min</button>
+                <button class="preset" onclick="setPreset(25)">25 Min</button>
+                <button class="preset" onclick="setPreset(30)">30 Min</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="stopwatchSection" class="hidden">
+
+        <div class="timer" id="watchDisplay">00:00:00.00</div>
+
+        <div class="controls">
+            <button class="start" onclick="startWatch()">▶ Start</button>
+            <button class="pause" onclick="pauseWatch()">⏸ Pause</button>
+            <button class="lap" onclick="addLap()">🏁 Lap</button>
+            <button class="reset" onclick="resetWatch()">↻ Reset</button>
+        </div>
+
+        <div class="laps" id="lapList"></div>
+
+    </div>
+
+    <div class="bottom">
+        <button class="theme" onclick="toggleTheme()">🌙 / ☀️ Theme</button>
+        <span id="status">Ready to start</span>
+    </div>
+
+</div>
+
+<script>
+
+// CLOCK
+function updateClock() {
+    const now = new Date();
+
+    document.getElementById("clock").textContent =
+        "Current Time: " + now.toLocaleTimeString();
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+
+// MODE SWITCH
+function showMode(mode) {
+
+    document.getElementById("countdownSection").classList.toggle("hidden", mode !== "count");
+    document.getElementById("stopwatchSection").classList.toggle("hidden", mode !== "watch");
+
+    document.getElementById("countTab").classList.toggle("active", mode === "count");
+    document.getElementById("watchTab").classList.toggle("active", mode === "watch");
+}
+
+
+// COUNTDOWN TIMER
+let remaining = 300;
+let total = 300;
+let countdownInterval = null;
+let endTime = null;
+
+function getInputTime() {
+
+    const h = Number(document.getElementById("hours").value);
+    const m = Number(document.getElementById("minutes").value);
+    const s = Number(document.getElementById("seconds").value);
+
+    if (![h,m,s].every(Number.isSafeInteger) ||
+        h < 0 || h > 99 || m < 0 || m > 59 || s < 0 || s > 59) {
+        alert("Please enter valid time values.");
+        return null;
+    }
+
+    return h * 3600 + m * 60 + s;
+}
+
+function displayCountdown() {
+
+    let h = Math.floor(remaining / 3600);
+    let m = Math.floor((remaining % 3600) / 60);
+    let s = remaining % 60;
+
+    document.getElementById("countDisplay").textContent =
+        `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+
+    let progress = total > 0 ? ((total - remaining) / total) * 100 : 0;
+
+    document.getElementById("progressBar").style.width = progress + "%";
+}
+
+function startCountdown() {
+
+    if (countdownInterval) return;
+
+    if (remaining <= 0) {
+        const inputTime = getInputTime();
+        if (inputTime === null || inputTime === 0) {
+            alert("Please enter a time greater than zero.");
+            return;
+        }
+        remaining = inputTime;
+        total = inputTime;
+    }
+
+    if (remaining === 0) {
+        const inputTime = getInputTime();
+        if (inputTime === null || inputTime === 0) return;
+        remaining = inputTime;
+        total = inputTime;
+    }
+
+    endTime = Date.now() + remaining * 1000;
+
+    document.getElementById("status").textContent = "Timer running...";
+
+    countdownInterval = setInterval(() => {
+
+        remaining = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+
+        displayCountdown();
+
+        if (remaining <= 0) {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+            document.getElementById("status").textContent = "🎉 Time's Up!";
+            alert("⏰ Time's Up!");
+        }
+
+    }, 100);
+}
+
+function pauseCountdown() {
+
+    if (!countdownInterval) return;
+
+    remaining = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+
+    clearInterval(countdownInterval);
+    countdownInterval = null;
+
+    displayCountdown();
+
+    document.getElementById("status").textContent = "Paused";
+}
+
+function resetCountdown() {
+
+    clearInterval(countdownInterval);
+    countdownInterval = null;
+
+    remaining = getInputTime();
+    if (remaining === null) remaining = 0;
+
+    total = remaining;
+    displayCountdown();
+
+    document.getElementById("status").textContent = "Reset complete";
+}
+
+function setPreset(minutes) {
+
+    clearInterval(countdownInterval);
+    countdownInterval = null;
+
+    remaining = minutes * 60;
+    total = remaining;
+
+    document.getElementById("hours").value = 0;
+    document.getElementById("minutes").value = minutes;
+    document.getElementById("seconds").value = 0;
+
+    displayCountdown();
+
+    document.getElementById("status").textContent = "Preset selected";
+}
+
+
+// STOPWATCH
+let watchStart = 0;
+let watchElapsed = 0;
+let watchInterval = null;
+
+function displayWatch() {
+
+    let ms = watchElapsed;
+    let h = Math.floor(ms / 3600000);
+    let m = Math.floor((ms % 3600000) / 60000);
+    let s = Math.floor((ms % 60000) / 1000);
+    let cs = Math.floor((ms % 1000) / 10);
+
+    document.getElementById("watchDisplay").textContent =
+        `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${String(cs).padStart(2,'0')}`;
+}
+
+function startWatch() {
+
+    if (watchInterval) return;
+
+    watchStart = Date.now() - watchElapsed;
+
+    watchInterval = setInterval(() => {
+        watchElapsed = Date.now() - watchStart;
+        displayWatch();
+    }, 10);
+
+    document.getElementById("status").textContent = "Stopwatch running...";
+}
+
+function pauseWatch() {
+
+    if (!watchInterval) return;
+
+    clearInterval(watchInterval);
+    watchInterval = null;
+
+    watchElapsed = Date.now() - watchStart;
+    displayWatch();
+
+    document.getElementById("status").textContent = "Stopwatch paused";
+}
+
+function resetWatch() {
+
+    clearInterval(watchInterval);
+    watchInterval = null;
+
+    watchElapsed = 0;
+    displayWatch();
+
+    document.getElementById("lapList").innerHTML = "";
+
+    document.getElementById("status").textContent = "Stopwatch reset";
+}
+
+function addLap() {
+
+    if (!watchInterval && watchElapsed === 0) return;
+
+    const lap = document.createElement("p");
+    lap.textContent = "Lap " +
+        (document.getElementById("lapList").children.length + 1) +
+        " — " + document.getElementById("watchDisplay").textContent;
+
+    document.getElementById("lapList").prepend(lap);
+}
+
+
+// DARK / LIGHT MODE
+function toggleTheme() {
+    document.body.classList.toggle("light");
+}
+
+
+// INITIAL DISPLAY
+displayCountdown();
+displayWatch();
+
+</script>
+
+</body>
+</html>
